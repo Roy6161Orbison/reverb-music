@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Syncopate:wght@400;700&family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..500&family=Noto+Sans+JP:wght@300;400;500;700&family=Noto+Serif+JP:wght@300;400;500;700&family=Inter:wght@300;400;500;600;700&family=Libre+Baskerville:ital,wght@0,400;0,700&family=Montserrat:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..500&family=Inter:wght@300;400;500;600;700&family=Lobster&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+JP:wght@300;400;500;700&family=Noto+Serif+JP:wght@300;400;500;700&family=Orbitron:wght@400;700&family=Syncopate:wght@400;700&display=swap');
 @import "tailwindcss";
 @config "../../tailwind.config.ts";
 
@@ -92,6 +92,25 @@ a:hover { opacity: 0.7; }
 /* Small uppercase labels / nav / tabs */
 .font-label { font-family: 'Inter', 'Noto Sans JP', sans-serif; font-weight: 500; }
 .tracking-widest { letter-spacing: 0.2em; }
+
+/* Vintage connected script inspired by the reference mark. */
+.site-logo {
+  font-family: 'Lobster', cursive;
+  font-size: 1.45rem;
+  font-weight: 400;
+  letter-spacing: 0.015em;
+  line-height: 1;
+  white-space: nowrap;
+  text-transform: none;
+}
+
+@media (min-width: 640px) {
+  .site-logo { font-size: 1.7rem; }
+}
+
+@media (min-width: 768px) {
+  .site-logo { font-size: 1.95rem; }
+}
 
 input::placeholder { color: var(--text-muted); }
 
