@@ -1,7 +1,8 @@
 import type { Metadata } from 'next'
 import './globals.css'
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '@/lib/site'
-import SiteChrome from '@/components/SiteChrome'
+import PageTransition from '@/components/PageTransition'
+import { Analytics } from "@vercel/analytics/next"
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -46,7 +47,9 @@ export default function RootLayout({
   return (
     <html lang="ja">
       <body className="antialiased">
-        <SiteChrome />
+        <div className="bg-gradient-motion" aria-hidden="true" />
+        <div className="bg-grain" aria-hidden="true" />
+        <PageTransition />
         {children}
       </body>
     </html>
