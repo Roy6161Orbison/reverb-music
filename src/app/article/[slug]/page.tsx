@@ -11,6 +11,7 @@ import ScoreCounter from '@/components/ScoreCounter'
 import Reveal from '@/components/Reveal'
 import ParallaxImage from '@/components/ParallaxImage'
 import PortableTextRenderer from '@/components/PortableTextRenderer'
+import ArticleSupport from '@/components/ArticleSupport'
 import { SITE_NAME, SITE_URL } from '@/lib/site'
 import { notFound } from 'next/navigation'
 
@@ -238,6 +239,8 @@ export default async function ArticlePage({
             <p className="text-gray-600">[記事本文がまだありません]</p>
           )}
         </div>
+
+        <ArticleSupport />
       </article>
 
       <Footer />
