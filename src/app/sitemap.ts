@@ -7,6 +7,7 @@ export const revalidate = 3600
 type SitemapArticle = {
   slug: { current: string }
   publishedAt: string
+  _updatedAt?: string
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -14,7 +15,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   try {
     articles = await sanityClient.fetch(
-      `*[_type == "article" && defined(slug.current)]{ slug, publishedAt }`,
+      `*[_type == "article" && defined(slug.current) && publishedAt <= $now]{ slug, publishedAt, _updatedAt }`,
+      { now: new Date().toISOString() },
     )
   } catch (error) {
     console.error('Failed to fetch articles for sitemap:', error)
@@ -22,7 +24,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const articleUrls: MetadataRoute.Sitemap = articles.map((article) => ({
     url: `${SITE_URL}/article/${article.slug.current}`,
-    lastModified: article.publishedAt ? new Date(article.publishedAt) : new Date(),
+    lastModified: article._updatedAt
+      ? new Date(article._updatedAt)
+      : article.publishedAt
+        ? new Date(article.publishedAt)
+        : new Date(),
     changeFrequency: 'monthly',
     priority: 0.8,
   }))

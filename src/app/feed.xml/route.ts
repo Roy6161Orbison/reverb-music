@@ -23,9 +23,10 @@ export async function GET() {
 
   try {
     articles = await sanityClient.fetch(
-      `*[_type == "article" && defined(slug.current)] | order(publishedAt desc) [0...20] {
+      `*[_type == "article" && defined(slug.current) && publishedAt <= $now] | order(publishedAt desc) [0...20] {
         title, slug, excerpt, publishedAt
       }`,
+      { now: new Date().toISOString() },
     )
   } catch (error) {
     console.error('Failed to fetch articles for RSS feed:', error)

@@ -31,6 +31,8 @@ const getAbout = cache(async (): Promise<About | null> => {
 export async function generateMetadata(): Promise<Metadata> {
   const about = await getAbout()
   const title = about?.title || 'About Us'
+  const description =
+    about?.subtitle || 'Reverb / 残響について、音楽と映画の編集方針をご紹介します。'
 
   const ogImage = about?.image
     ? urlFor(about.image).width(1200).height(630).fit('crop').url()
@@ -38,12 +40,12 @@ export async function generateMetadata(): Promise<Metadata> {
 
   return {
     title,
-    description: about?.subtitle,
+    description,
     alternates: { canonical: '/about' },
     openGraph: {
       type: 'website',
       title,
-      description: about?.subtitle,
+      description,
       url: `${SITE_URL}/about`,
       images: ogImage
         ? [{ url: ogImage, width: 1200, height: 630, alt: title }]

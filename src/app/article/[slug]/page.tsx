@@ -3,7 +3,6 @@ import { cache } from 'react'
 import { sanityClient } from '@/lib/sanity'
 import { ARTICLE_BY_SLUG_QUERY } from '@/lib/queries'
 import Link from 'next/link'
-import Image from 'next/image'
 import { urlFor } from '@/lib/sanity'
 import Header from '@/components/Header'
 import Footer from '@/components/Footer'
@@ -13,6 +12,7 @@ import Reveal from '@/components/Reveal'
 import ParallaxImage from '@/components/ParallaxImage'
 import PortableTextRenderer from '@/components/PortableTextRenderer'
 import { SITE_NAME, SITE_URL } from '@/lib/site'
+import { notFound } from 'next/navigation'
 
 export const revalidate = 60
 
@@ -26,25 +26,46 @@ type Article = {
   excerpt: string
   body: any[]
   publishedAt: string
+  _updatedAt?: string
   artist?: string
+  seoTitle?: string
+  seoDescription?: string
+  seoImage?: { asset: { _ref: string } }
   score?: { overall: number }
   featured?: boolean
   image?: {
     asset: {
       _ref: string
     }
+    alt?: string
   }
 }
 
 // generateMetadata と本体の二重取得を防ぐためキャッシュ
 const getArticle = cache(async (slug: string): Promise<Article | null> => {
   try {
-    return await sanityClient.fetch(ARTICLE_BY_SLUG_QUERY, { slug })
+    return await sanityClient.fetch(ARTICLE_BY_SLUG_QUERY, {
+      slug,
+      now: new Date().toISOString(),
+    })
   } catch (error) {
     console.error('Failed to fetch article:', error)
     return null
   }
 })
+
+export async function generateStaticParams() {
+  try {
+    const articles = await sanityClient.fetch<{ slug: { current: string } }[]>(
+      `*[_type == "article" && defined(slug.current) && publishedAt <= $now]{ slug }`,
+      { now: new Date().toISOString() },
+    )
+    return articles.map((article) => ({ slug: article.slug.current }))
+  } catch (error) {
+    console.error('Failed to generate article paths:', error)
+    return []
+  }
+}
 
 export async function generateMetadata({
   params,
@@ -55,31 +76,41 @@ export async function generateMetadata({
   const article = await getArticle(slug)
 
   if (!article) {
-    return { title: '記事が見つかりません' }
+    return {
+      title: '記事が見つかりません',
+      robots: { index: false, follow: false },
+    }
   }
 
-  const ogImage = article.image
-    ? urlFor(article.image).width(1200).height(630).fit('crop').url()
+  const metaTitle = article.seoTitle || article.title
+  const metaDescription =
+    article.seoDescription ||
+    article.excerpt ||
+    `${article.title}についての${article.type || '記事'}です。`
+  const ogImageSource = article.seoImage || article.image
+  const ogImage = ogImageSource
+    ? urlFor(ogImageSource).width(1200).height(630).fit('crop').url()
     : undefined
 
   return {
-    title: article.title,
-    description: article.excerpt,
+    title: metaTitle,
+    description: metaDescription,
     alternates: { canonical: `/article/${slug}` },
     openGraph: {
       type: 'article',
-      title: article.title,
-      description: article.excerpt,
+      title: metaTitle,
+      description: metaDescription,
       url: `${SITE_URL}/article/${slug}`,
       publishedTime: article.publishedAt,
+      modifiedTime: article._updatedAt,
       images: ogImage
-        ? [{ url: ogImage, width: 1200, height: 630, alt: article.title }]
+        ? [{ url: ogImage, width: 1200, height: 630, alt: metaTitle }]
         : undefined,
     },
     twitter: {
       card: 'summary_large_image',
-      title: article.title,
-      description: article.excerpt,
+      title: metaTitle,
+      description: metaDescription,
       images: ogImage ? [ogImage] : undefined,
     },
   }
@@ -96,19 +127,26 @@ export default async function ArticlePage({
   const article = await getArticle(slug)
 
   if (!article) {
-    return <div className="text-center py-12">記事が見つかりません</div>
+    notFound()
   }
+
+  const articleDescription =
+    article.seoDescription ||
+    article.excerpt ||
+    `${article.title}についての${article.type || '記事'}です。`
+  const articleImage = article.seoImage || article.image
 
   const jsonLd = [
     {
       '@context': 'https://schema.org',
       '@type': 'Article',
       headline: article.title,
-      description: article.excerpt,
+      description: articleDescription,
       datePublished: article.publishedAt,
+      dateModified: article._updatedAt || article.publishedAt,
       inLanguage: 'ja',
-      image: article.image
-        ? urlFor(article.image).width(1200).height(630).fit('crop').url()
+      image: articleImage
+        ? urlFor(articleImage).width(1200).height(630).fit('crop').url()
         : undefined,
       // アーティストは記事の「主題」(author ではなく about)
       about: article.artist
@@ -186,7 +224,7 @@ export default async function ArticlePage({
           <Reveal className="img-reveal mb-6 sm:mb-8 overflow-hidden rounded-lg" delay={120}>
             <ParallaxImage
               src={urlFor(article.image).width(2000).height(1240).quality(90).auto('format').url()}
-              alt={article.title}
+              alt={article.image.alt || article.title}
               className="h-56 sm:h-72 md:h-96 rounded-lg"
             />
           </Reveal>

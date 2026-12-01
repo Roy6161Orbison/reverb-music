@@ -25,6 +25,7 @@ type Article = {
     asset: {
       _ref: string
     }
+    alt?: string
     hotspot?: any
   }
 }
@@ -121,6 +122,15 @@ export default function HomeClient({ articles, events = [] }: { articles: Articl
       <Header animateTitle />
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
+        <section className="pt-5 sm:pt-7" aria-labelledby="home-title">
+          <h1 id="home-title" className="font-serif text-xl sm:text-2xl mb-2">
+            東京発カルチャー批評サイト
+          </h1>
+          <p className="text-sm text-gray-600 leading-relaxed max-w-3xl">
+            国内外のインディー音楽や実験音楽、映画を批評し、アーティストへのインタビューやライブの記録を掲載します。
+          </p>
+        </section>
+
         {mainArticle && (
           <section className="py-7 sm:py-10 md:py-12 border-b border-gray-200">
             <div className={hasEvents ? 'grid lg:grid-cols-3 gap-8 lg:gap-10' : ''}>
@@ -133,7 +143,7 @@ export default function HomeClient({ articles, events = [] }: { articles: Articl
                     <Reveal className="img-reveal mb-4 sm:mb-6 overflow-hidden rounded-lg">
                       <Image
                         src={urlFor(mainArticle.image).width(1600).height(1000).quality(90).auto('format').url()}
-                        alt={mainArticle.title}
+                        alt={mainArticle.image.alt || mainArticle.title}
                         width={1600}
                         height={1000}
                         priority
@@ -265,7 +275,7 @@ const ArticleCard = React.memo(function ArticleCard({ article }: { article: Arti
           <div className="mb-3 overflow-hidden rounded-lg">
             <Image
               src={urlFor(article.image).width(800).height(500).quality(85).auto('format').url()}
-              alt={article.title}
+              alt={article.image.alt || article.title}
               width={800}
               height={500}
               loading="lazy"

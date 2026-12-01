@@ -1,9 +1,32 @@
+import type { Metadata } from 'next'
 import { sanityClient } from '@/lib/sanity'
 import { ARTICLES_QUERY, UPCOMING_EVENTS_QUERY } from '@/lib/queries'
 import HomeClient from '@/components/HomeClient'
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '@/lib/site'
 
 export const revalidate = 60
+
+const homeTitle =
+  '東京発カルチャー批評サイト | 音楽・映画レビュー | Somethin’ Else'
+
+export const metadata: Metadata = {
+  title: homeTitle,
+  description: SITE_DESCRIPTION,
+  alternates: { canonical: '/' },
+  openGraph: {
+    type: 'website',
+    locale: 'ja_JP',
+    url: SITE_URL,
+    siteName: SITE_NAME,
+    title: homeTitle,
+    description: SITE_DESCRIPTION,
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: homeTitle,
+    description: SITE_DESCRIPTION,
+  },
+}
 
 type Article = {
   _id: string
@@ -37,7 +60,7 @@ export default async function Home() {
     startOfToday.setUTCHours(0, 0, 0, 0)
     const now = startOfToday.toISOString()
     ;[articles, events] = await Promise.all([
-      sanityClient.fetch(ARTICLES_QUERY),
+      sanityClient.fetch(ARTICLES_QUERY, { now }),
       sanityClient.fetch(UPCOMING_EVENTS_QUERY, { now }),
     ])
   } catch (error) {
@@ -59,6 +82,7 @@ export default async function Home() {
       '@type': 'Organization',
       name: SITE_NAME,
       url: SITE_URL,
+      description: SITE_DESCRIPTION,
     },
   ]
 

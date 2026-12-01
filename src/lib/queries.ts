@@ -1,5 +1,5 @@
 export const ARTICLES_QUERY = `
-  *[_type == "article"] | order(publishedAt desc) [0...24] {
+  *[_type == "article" && publishedAt <= $now] | order(publishedAt desc) [0...24] {
     _id,
     slug,
     title,
@@ -27,14 +27,18 @@ export const UPCOMING_EVENTS_QUERY = `
 `
 
 export const ARTICLE_BY_SLUG_QUERY = `
-  *[_type == "article" && slug.current == $slug][0] {
+  *[_type == "article" && slug.current == $slug && publishedAt <= $now][0] {
     _id,
     title,
     slug,
     type,
     excerpt,
+    seoTitle,
+    seoDescription,
+    seoImage,
     body,
     publishedAt,
+    _updatedAt,
     artist,
     score,
     image,

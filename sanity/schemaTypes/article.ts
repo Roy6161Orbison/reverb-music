@@ -30,6 +30,35 @@ export const article = defineType({
       name: 'excerpt',
       title: 'Excerpt',
       type: 'text',
+      validation: (Rule) => Rule.max(160),
+    }),
+    defineField({
+      name: 'seoTitle',
+      title: 'SEO Title',
+      type: 'string',
+      description: '検索結果のタイトル。未設定時は記事タイトルを使用します。',
+      validation: (Rule) => Rule.max(60),
+    }),
+    defineField({
+      name: 'seoDescription',
+      title: 'SEO Description',
+      type: 'text',
+      description: '検索結果の説明文。未設定時はExcerptを使用します。',
+      validation: (Rule) => Rule.max(160),
+    }),
+    defineField({
+      name: 'seoImage',
+      title: 'SNS / SEO Image',
+      type: 'image',
+      description: '未設定時はカバー画像を使用します。',
+      options: {hotspot: true},
+      fields: [
+        defineField({
+          name: 'alt',
+          title: '代替テキスト (alt)',
+          type: 'string',
+        }),
+      ],
     }),
     defineField({
       name: 'image',
@@ -38,6 +67,13 @@ export const article = defineType({
       options: {
         hotspot: true,
       },
+      fields: [
+        defineField({
+          name: 'alt',
+          title: '代替テキスト (alt)',
+          type: 'string',
+        }),
+      ],
     }),
     defineField({
       name: 'body',
