@@ -13,7 +13,9 @@ const supportOptions: SupportOption[] = [
   {
     label: 'PayPal',
     envName: 'SUPPORT_PAYPAL_URL',
-    href: process.env.SUPPORT_PAYPAL_URL,
+    href:
+      process.env.SUPPORT_PAYPAL_URL ||
+      'https://paypal.me/roy61orbison?locale.x=ja_JP&country.x=JP',
   },
   {
     label: 'OFUSE',
