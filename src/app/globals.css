@@ -93,9 +93,9 @@ a:hover { opacity: 0.7; }
 .font-label { font-family: 'Inter', 'Noto Sans JP', sans-serif; font-weight: 500; }
 .tracking-widest { letter-spacing: 0.2em; }
 
-/* Vintage connected script inspired by the reference mark. */
+/* Editorial serif site name. */
 .site-logo {
-  font-family: 'Lobster', cursive;
+  font-family: 'Times New Roman', Times, serif;
   font-size: 1.45rem;
   font-weight: 400;
   letter-spacing: 0.015em;
