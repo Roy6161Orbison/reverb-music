@@ -55,6 +55,7 @@ export default function RootLayout({
         <div className="bg-grain" aria-hidden="true" />
         <PageTransition />
         {children}
+        <Analytics />
       </body>
     </html>
   )
