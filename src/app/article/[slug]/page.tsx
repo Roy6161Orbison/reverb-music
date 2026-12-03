@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { cache } from 'react'
 import { sanityClient } from '@/lib/sanity'
-import { ARTICLE_BY_SLUG_QUERY } from '@/lib/queries'
+import { ARTICLE_BY_SLUG_QUERY, ARTICLES_QUERY } from '@/lib/queries'
 import Link from 'next/link'
 import { urlFor } from '@/lib/sanity'
 import Header from '@/components/Header'
@@ -40,6 +40,15 @@ type Article = {
     }
     alt?: string
   }
+}
+
+type RelatedArticle = {
+  _id: string
+  slug: { current: string }
+  title: string
+  type: string
+  publishedAt: string
+  artist?: string
 }
 
 // generateMetadata と本体の二重取得を防ぐためキャッシュ
@@ -96,7 +105,10 @@ export async function generateMetadata({
   return {
     title: metaTitle,
     description: metaDescription,
-    alternates: { canonical: `/article/${slug}` },
+    alternates: {
+      canonical: `/article/${slug}`,
+      types: { 'application/rss+xml': `${SITE_URL}/feed.xml` },
+    },
     openGraph: {
       type: 'article',
       title: metaTitle,
@@ -137,6 +149,32 @@ export default async function ArticlePage({
     `${article.title}についての${article.type || '記事'}です。`
   const articleImage = article.seoImage || article.image
 
+  // 関連記事: 同じ type の記事を優先し、なければ新しい順に最大3件
+  let relatedArticles: RelatedArticle[] = []
+  try {
+    const articles = await sanityClient.fetch<RelatedArticle[]>(ARTICLES_QUERY, {
+      now: new Date().toISOString(),
+    })
+    relatedArticles = articles
+      .filter((a) => a.slug.current !== slug)
+      .sort((a, b) => {
+        const aSame = a.type === article.type ? 0 : 1
+        const bSame = b.type === article.type ? 0 : 1
+        return aSame - bSame
+      })
+      .slice(0, 3)
+  } catch (error) {
+    console.error('Failed to fetch related articles:', error)
+  }
+
+  const organization = {
+    '@type': 'Organization',
+    name: SITE_NAME,
+    url: SITE_URL,
+    logo: `${SITE_URL}/opengraph-image.jpeg`,
+    sameAs: ['https://www.instagram.com/roy_keeping_thefaith99'],
+  }
+
   const jsonLd = [
     {
       '@context': 'https://schema.org',
@@ -153,8 +191,8 @@ export default async function ArticlePage({
       about: article.artist
         ? { '@type': 'MusicGroup', name: article.artist }
         : undefined,
-      author: { '@type': 'Organization', name: SITE_NAME, url: SITE_URL },
-      publisher: { '@type': 'Organization', name: SITE_NAME, url: SITE_URL },
+      author: organization,
+      publisher: organization,
       mainEntityOfPage: `${SITE_URL}/article/${slug}`,
     },
     {
@@ -165,6 +203,12 @@ export default async function ArticlePage({
         {
           '@type': 'ListItem',
           position: 2,
+          name: '記事一覧',
+          item: `${SITE_URL}/article`,
+        },
+        {
+          '@type': 'ListItem',
+          position: 3,
           name: article.title,
           item: `${SITE_URL}/article/${slug}`,
         },
@@ -224,7 +268,7 @@ export default async function ArticlePage({
         {article.image && (
           <Reveal className="img-reveal mb-6 sm:mb-8 overflow-hidden rounded-lg" delay={120}>
             <ParallaxImage
-              src={urlFor(article.image).width(2000).height(1240).quality(90).auto('format').url()}
+              src={urlFor(article.image).width(1600).height(992).quality(80).auto('format').url()}
               alt={article.image.alt || article.title}
               className="h-56 sm:h-72 md:h-96 rounded-lg"
             />
@@ -241,6 +285,33 @@ export default async function ArticlePage({
         </div>
 
         <ArticleSupport />
+
+        {relatedArticles.length > 0 && (
+          <section aria-labelledby="related-articles" className="mt-10 sm:mt-14 border-t border-gray-200 pt-8 sm:pt-10">
+            <h2 id="related-articles" className="font-label text-[0.65rem] sm:text-xs tracking-widest uppercase text-gray-500 mb-5">
+              関連記事
+            </h2>
+            <ul className="space-y-5">
+              {relatedArticles.map((related) => (
+                <li key={related._id}>
+                  <Link href={`/article/${related.slug.current}`} className="group block">
+                    <p className="font-label text-[0.6rem] tracking-widest uppercase text-gray-500 mb-1">
+                      {related.type === 'music' ? 'Music' : related.type === 'film' ? 'Film' : related.type === 'interview' ? 'Interview' : related.type === 'feature' ? 'Feature' : related.type === 'essay' ? 'Essay' : related.type}
+                      <span className="mx-2">•</span>
+                      {new Date(related.publishedAt).toLocaleDateString('ja-JP')}
+                    </p>
+                    <p className="font-serif text-lg sm:text-xl leading-snug group-hover:text-orange-700 transition-colors">
+                      {related.title}
+                    </p>
+                    {related.artist && (
+                      <p className="text-sm text-gray-600 mt-1">{related.artist}</p>
+                    )}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
       </article>
 
       <Footer />
