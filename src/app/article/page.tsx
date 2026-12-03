@@ -21,11 +21,20 @@ export const metadata: Metadata = {
     title: `記事一覧 | ${SITE_NAME}`,
     description: SITE_DESCRIPTION,
     url: `${SITE_URL}/article`,
+    images: [
+      {
+        url: `${SITE_URL}/opengraph-image.jpeg`,
+        width: 4032,
+        height: 2688,
+        alt: SITE_NAME,
+      },
+    ],
   },
   twitter: {
     card: 'summary_large_image',
     title: `記事一覧 | ${SITE_NAME}`,
     description: SITE_DESCRIPTION,
+    images: [`${SITE_URL}/opengraph-image.jpeg`],
   },
 }
 

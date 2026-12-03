@@ -7,7 +7,7 @@ import Header from '@/components/Header'
 import Footer from '@/components/Footer'
 import Reveal from '@/components/Reveal'
 import PortableTextRendererAbout from '@/components/PortableTextRendererAbout'
-import { SITE_URL } from '@/lib/site'
+import { SITE_NAME, SITE_URL } from '@/lib/site'
 
 export const revalidate = 60
 
@@ -32,11 +32,22 @@ export async function generateMetadata(): Promise<Metadata> {
   const about = await getAbout()
   const title = about?.title || 'About Us'
   const description =
-    about?.subtitle || 'Reverb / 残響について、音楽と映画の編集方針をご紹介します。'
+    about?.subtitle || `${SITE_NAME}について、音楽と映画の編集方針をご紹介します。`
 
+  // Sanityに画像がない場合はサイト共通のOG画像にフォールバックする
   const ogImage = about?.image
-    ? urlFor(about.image).width(1200).height(630).fit('crop').url()
-    : undefined
+    ? {
+        url: urlFor(about.image).width(1200).height(630).fit('crop').url(),
+        width: 1200,
+        height: 630,
+        alt: title,
+      }
+    : {
+        url: `${SITE_URL}/opengraph-image.jpeg`,
+        width: 4032,
+        height: 2688,
+        alt: title,
+      }
 
   return {
     title,
@@ -50,9 +61,7 @@ export async function generateMetadata(): Promise<Metadata> {
       title,
       description,
       url: `${SITE_URL}/about`,
-      images: ogImage
-        ? [{ url: ogImage, width: 1200, height: 630, alt: title }]
-        : undefined,
+      images: [ogImage],
     },
   }
 }
