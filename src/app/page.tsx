@@ -2,7 +2,12 @@ import type { Metadata } from 'next'
 import { sanityClient } from '@/lib/sanity'
 import { ARTICLES_QUERY, UPCOMING_EVENTS_QUERY } from '@/lib/queries'
 import HomeClient from '@/components/HomeClient'
-import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '@/lib/site'
+import {
+  SITE_ALTERNATE_NAMES,
+  SITE_DESCRIPTION,
+  SITE_NAME,
+  SITE_URL,
+} from '@/lib/site'
 
 export const revalidate = 60
 
@@ -76,6 +81,7 @@ export default async function Home() {
       '@context': 'https://schema.org',
       '@type': 'WebSite',
       name: SITE_NAME,
+      alternateName: SITE_ALTERNATE_NAMES,
       url: SITE_URL,
       description: SITE_DESCRIPTION,
       inLanguage: 'ja',
@@ -84,6 +90,7 @@ export default async function Home() {
       '@context': 'https://schema.org',
       '@type': 'Organization',
       name: SITE_NAME,
+      alternateName: SITE_ALTERNATE_NAMES,
       url: SITE_URL,
       description: SITE_DESCRIPTION,
       logo: `${SITE_URL}/opengraph-image.jpeg`,
