@@ -67,19 +67,16 @@ export default function ArticleSupport() {
         記事を楽しんでいただけたら、音楽を文化として読む活動へのサポートをご検討ください。
         いただいたご支援は、これからの記事づくりに活用します。
       </p>
-      <p className="mx-auto mt-3 max-w-xl text-sm leading-7 text-white/70">
-        お支払いは各サービスのページで行われます。このサイトで口座情報や決済情報を入力することはありません。
-      </p>
 
       {options.length > 0 && (
-        <nav aria-label="支援サービス" className="mt-7 flex flex-wrap justify-center gap-3">
+        <nav aria-label="支援リンク" className="mt-8 flex flex-col items-center gap-3">
           {options.map(({label, href}) => (
             <a
               key={label}
               href={href}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-w-32 items-center justify-center rounded-sm bg-[var(--accent)] px-5 py-3 text-sm font-medium text-white transition-colors hover:bg-orange-800 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+              className="flex w-full max-w-sm items-center justify-center rounded-sm bg-[var(--accent)] px-5 py-3.5 text-base font-medium text-white transition-colors hover:bg-orange-800 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
             >
               {label}で支援
             </a>
@@ -94,14 +91,16 @@ export default function ArticleSupport() {
       )}
 
       {options.length === 0 && !hasInvalidUrl && (
-        <p className="mt-7 text-sm text-white/70">
+        <p className="mt-7 text-sm text-white/75">
           支援リンクは現在準備中です。
         </p>
       )}
 
       {options.length > 0 && (
-        <p className="mt-5 text-xs text-white/60">
-          金額やお支払い方法は、各サービスのページでお選びいただけます。
+        <p className="mx-auto mt-5 max-w-xl text-xs leading-6 text-white/75 sm:text-sm">
+          {options.length === 1
+            ? `金額とお支払い方法は、リンク先（${options[0].label}）のページでお選びいただけます。このサイトで決済情報を入力することはありません。`
+            : '金額とお支払い方法は、各リンク先のページでお選びいただけます。このサイトで決済情報を入力することはありません。'}
         </p>
       )}
     </aside>
