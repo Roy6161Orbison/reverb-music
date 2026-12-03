@@ -12,10 +12,26 @@ import Reveal from '@/components/Reveal'
 import ParallaxImage from '@/components/ParallaxImage'
 import PortableTextRenderer from '@/components/PortableTextRenderer'
 import ArticleSupport from '@/components/ArticleSupport'
-import { SITE_NAME, SITE_URL } from '@/lib/site'
+import { SITE_ALTERNATE_NAMES, SITE_NAME, SITE_URL } from '@/lib/site'
 import { notFound } from 'next/navigation'
 
 export const revalidate = 60
+
+// 特定記事のメタデータ上書き（SEO）
+// Sanity側のタイトル/説明文に検索語が含まれない記事について、
+// コード側で検索クエリに合わせた title / description を使う。
+// ここに無いスラッグは従来どおり Sanity の値を使う。
+const METADATA_OVERRIDES: Record<
+  string,
+  { title: string; description: string }
+> = {
+  // 年間ベストアルバム記事: 「年間ベストアルバム2026」で検索される想定
+  'roy-aoty-26': {
+    title: '年間ベストアルバム2026 | Somethin’ Else誌が選ぶ20枚',
+    description:
+      '東京発のカルチャー批評サイトSomethin’ Elseが選ぶ2026年の年間ベストアルバム20枚。インディー／実験音楽を中心に、MPB、ドローン、フリー・ジャズまで、今年を象徴する20作品を、1枚ごとのレビューとともにアルファベット順に紹介します。',
+  },
+}
 
 
 
@@ -92,8 +108,10 @@ export async function generateMetadata({
     }
   }
 
-  const metaTitle = article.seoTitle || article.title
+  const override = METADATA_OVERRIDES[slug]
+  const metaTitle = override?.title || article.seoTitle || article.title
   const metaDescription =
+    override?.description ||
     article.seoDescription ||
     article.excerpt ||
     `${article.title}についての${article.type || '記事'}です。`
@@ -103,7 +121,9 @@ export async function generateMetadata({
     : undefined
 
   return {
-    title: metaTitle,
+    // 上書き時は absolute にして、レイアウトのテンプレート（%s | サイト名）で
+    // サイト名が二重に付かないようにする
+    title: override ? { absolute: override.title } : metaTitle,
     description: metaDescription,
     alternates: {
       canonical: `/article/${slug}`,
@@ -170,6 +190,7 @@ export default async function ArticlePage({
   const organization = {
     '@type': 'Organization',
     name: SITE_NAME,
+    alternateName: SITE_ALTERNATE_NAMES,
     url: SITE_URL,
     logo: `${SITE_URL}/opengraph-image.jpeg`,
     sameAs: ['https://www.instagram.com/roy_keeping_thefaith99'],
