@@ -37,7 +37,7 @@ const components = {
       return (
         <Reveal as="figure" className="reveal my-6 sm:my-8">
           <Image
-            src={urlFor(value).width(1600).quality(90).auto('format').url()}
+            src={urlFor(value).width(1600).quality(80).auto('format').url()}
             alt={value.alt || ''}
             width={1600}
             height={1000}

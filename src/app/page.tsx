@@ -12,7 +12,10 @@ const homeTitle =
 export const metadata: Metadata = {
   title: homeTitle,
   description: SITE_DESCRIPTION,
-  alternates: { canonical: '/' },
+  alternates: {
+    canonical: '/',
+    types: { 'application/rss+xml': `${SITE_URL}/feed.xml` },
+  },
   openGraph: {
     type: 'website',
     locale: 'ja_JP',
@@ -83,6 +86,8 @@ export default async function Home() {
       name: SITE_NAME,
       url: SITE_URL,
       description: SITE_DESCRIPTION,
+      logo: `${SITE_URL}/opengraph-image.jpeg`,
+      sameAs: ['https://www.instagram.com/roy_keeping_thefaith99'],
     },
   ]
 

@@ -142,7 +142,7 @@ export default function HomeClient({ articles, events = [] }: { articles: Articl
                   {mainArticle.image && (
                     <Reveal className="img-reveal mb-4 sm:mb-6 overflow-hidden rounded-lg">
                       <Image
-                        src={urlFor(mainArticle.image).width(1600).height(1000).quality(90).auto('format').url()}
+                        src={urlFor(mainArticle.image).width(1600).height(1000).quality(80).auto('format').url()}
                         alt={mainArticle.image.alt || mainArticle.title}
                         width={1600}
                         height={1000}

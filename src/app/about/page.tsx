@@ -41,7 +41,10 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title,
     description,
-    alternates: { canonical: '/about' },
+    alternates: {
+      canonical: '/about',
+      types: { 'application/rss+xml': `${SITE_URL}/feed.xml` },
+    },
     openGraph: {
       type: 'website',
       title,
@@ -79,10 +82,10 @@ export default async function AboutPage() {
             {about.image && (
               <Reveal className="img-reveal mb-7 sm:mb-10 overflow-hidden rounded-lg" delay={120}>
                 <Image
-                  src={urlFor(about.image).width(2000).height(1240).quality(90).auto('format').url()}
+                  src={urlFor(about.image).width(1600).height(992).quality(80).auto('format').url()}
                   alt={about.image.alt || about.title}
-                  width={2000}
-                  height={1240}
+                  width={1600}
+                  height={992}
                   priority
                   className="w-full h-56 sm:h-72 md:h-96 object-cover rounded-lg"
                 />

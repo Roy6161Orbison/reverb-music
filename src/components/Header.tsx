@@ -36,6 +36,7 @@ export default function Header({ animateTitle = false }: { animateTitle?: boolea
           <span ref={titleRef} className={`site-logo${animateTitle ? ' sf-title' : ''}`}>{`Somethin’ Else`}</span>
         </Link>
         <nav className="flex gap-5 font-label text-[0.6rem] sm:text-[0.65rem] uppercase">
+          <Link href="/article" className="nav-link hover:text-orange-700 transition-colors">Articles</Link>
           <Link href="/about" className="nav-link hover:text-orange-700 transition-colors">About Us</Link>
         </nav>
       </div>
