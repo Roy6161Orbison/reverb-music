@@ -65,7 +65,7 @@ export default function HomeClient({ articles, events = [] }: { articles: Articl
   const filteredArticles = useMemo(() => {
     return gridTab === 'all'
       ? articles.filter(a => a._id !== mainArticle._id)
-      : articles.filter(a => a.type === gridTab && a._id !== mainArticle._id)
+      : articles.filter(a => a.type === gridTab)
   }, [gridTab, articles, mainArticle._id])
 
   // 表示する記事を制限
