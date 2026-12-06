@@ -12,7 +12,7 @@ import Reveal from '@/components/Reveal'
 import ParallaxImage from '@/components/ParallaxImage'
 import PortableTextRenderer from '@/components/PortableTextRenderer'
 import ArticleSupport from '@/components/ArticleSupport'
-import { SITE_ALTERNATE_NAMES, SITE_NAME, SITE_URL } from '@/lib/site'
+import { SITE_ALTERNATE_NAMES, SITE_NAME, SITE_SAME_AS, SITE_URL } from '@/lib/site'
 import { notFound } from 'next/navigation'
 
 export const revalidate = 60
@@ -33,7 +33,12 @@ const METADATA_OVERRIDES: Record<
   },
 }
 
-
+// 英語版が Substack にある記事（slug → 英語版URL）
+// ここに無い記事には英語版バナーを表示しない
+const ENGLISH_VERSIONS: Record<string, string> = {
+  'interview-arthur-fochi':
+    'https://roy616199.substack.com/p/interview-arthus-fochi',
+}
 
 type Article = {
   _id: string
@@ -193,7 +198,7 @@ export default async function ArticlePage({
     alternateName: SITE_ALTERNATE_NAMES,
     url: SITE_URL,
     logo: `${SITE_URL}/opengraph-image.jpeg`,
-    sameAs: ['https://www.instagram.com/roy_keeping_thefaith99'],
+    sameAs: SITE_SAME_AS,
   }
 
   const jsonLd = [
@@ -273,6 +278,20 @@ export default async function ArticlePage({
         {/* アーティスト */}
         {article.artist && (
           <p className="text-base sm:text-xl text-gray-600 mb-4 sm:mb-6 anim-fade-in-up anim-delay-2">{article.artist}</p>
+        )}
+
+        {/* 英語版（Substack）へのリンク */}
+        {ENGLISH_VERSIONS[slug] && (
+          <p className="mb-6 sm:mb-8 anim-fade-in-up anim-delay-2">
+            <a
+              href={ENGLISH_VERSIONS[slug]}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-block border border-gray-300 rounded-full px-4 py-2 text-xs sm:text-sm text-gray-700 hover:text-orange-700 hover:border-orange-700 transition-colors"
+            >
+              English version available on Substack →
+            </a>
+          </p>
         )}
 
         {/* スコア */}

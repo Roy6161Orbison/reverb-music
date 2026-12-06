@@ -6,6 +6,7 @@ import {
   SITE_ALTERNATE_NAMES,
   SITE_DESCRIPTION,
   SITE_NAME,
+  SITE_SAME_AS,
   SITE_URL,
 } from '@/lib/site'
 
@@ -94,7 +95,7 @@ export default async function Home() {
       url: SITE_URL,
       description: SITE_DESCRIPTION,
       logo: `${SITE_URL}/opengraph-image.jpeg`,
-      sameAs: ['https://www.instagram.com/roy_keeping_thefaith99'],
+      sameAs: SITE_SAME_AS,
     },
   ]
 
