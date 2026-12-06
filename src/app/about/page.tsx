@@ -7,7 +7,7 @@ import Header from '@/components/Header'
 import Footer from '@/components/Footer'
 import Reveal from '@/components/Reveal'
 import PortableTextRendererAbout from '@/components/PortableTextRendererAbout'
-import { SITE_NAME, SITE_URL } from '@/lib/site'
+import { SITE_NAME, SITE_URL, SUBSTACK_URL } from '@/lib/site'
 
 export const revalidate = 60
 
@@ -110,6 +110,25 @@ export default async function AboutPage() {
             </div>
           </>
         )}
+
+        {/* 英語記事とニュースレター（Substack）への案内 */}
+        <section className="mt-10 sm:mt-14 border-t border-gray-200 pt-8 sm:pt-10">
+          <h2 className="font-label text-[0.65rem] sm:text-xs tracking-widest uppercase text-gray-500 mb-3">
+            Substack
+          </h2>
+          <p className="text-gray-700 leading-relaxed mb-4">
+            英語版の記事とニュースレターは Substack で配信しています。
+            English articles and our newsletter are available on Substack.
+          </p>
+          <a
+            href={SUBSTACK_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-block border border-gray-300 rounded-full px-4 py-2 text-xs sm:text-sm text-gray-700 hover:text-orange-700 hover:border-orange-700 transition-colors"
+          >
+            Substack を読む / Read on Substack →
+          </a>
+        </section>
       </article>
 
       <Footer />

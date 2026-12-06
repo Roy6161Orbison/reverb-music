@@ -10,3 +10,12 @@ export const SITE_ALTERNATE_NAMES = [
   'サムシン・エルス',
   "Somethin' Else",
 ]
+
+// 英語記事とニュースレターの受け皿（Substack）
+export const SUBSTACK_URL = 'https://roy616199.substack.com'
+
+// 構造化データ（Organization）の sameAs に使う公式アカウント一覧
+export const SITE_SAME_AS = [
+  'https://www.instagram.com/roy_keeping_thefaith99',
+  SUBSTACK_URL,
+]
