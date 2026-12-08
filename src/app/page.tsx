@@ -64,13 +64,13 @@ export default async function Home() {
   let events: Event[] = []
 
   try {
+    const now = new Date().toISOString()
     // 今日の0時(UTC)以降を「これからのイベント」として扱う
-    const startOfToday = new Date()
-    startOfToday.setUTCHours(0, 0, 0, 0)
-    const now = startOfToday.toISOString()
+    const eventCutoff = new Date()
+    eventCutoff.setUTCHours(0, 0, 0, 0)
     ;[articles, events] = await Promise.all([
       sanityClient.fetch(ARTICLES_QUERY, { now }),
-      sanityClient.fetch(UPCOMING_EVENTS_QUERY, { now }),
+      sanityClient.fetch(UPCOMING_EVENTS_QUERY, { now: eventCutoff.toISOString() }),
     ])
   } catch (error) {
     console.error('Failed to fetch:', error)
